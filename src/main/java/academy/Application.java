@@ -1,9 +1,10 @@
 package academy;
 
-import academy.maze.Generator;
 import academy.maze.dto.CellType;
 import academy.maze.dto.Maze;
-import academy.maze.impl.DfsGenerator;
+import academy.maze.generator.Generator;
+import academy.maze.generator.impl.DfsGenerator;
+import academy.maze.generator.impl.PrimGenerator;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -20,20 +21,15 @@ import picocli.CommandLine.Option;
         version = "1.0",
         subcommands = {GenerateCommand.class, SolveCommand.class},
         mixinStandardHelpOptions = true)
-public class Application {
-    //    private static final Logger LOGGER = LoggerFactory.getLogger(Application.class);
+public class Application implements Runnable {
 
     public static void main(String[] args) {
         int exitCode = new CommandLine(new Application()).execute(args);
         System.exit(exitCode);
     }
 
-    //    @Override
-    //    public void run() {
-    //        LOGGER.atInfo().addKeyValue("config", config).log("Config content");
-    //
-    //        // ... logic
-    //    }
+    @Override
+    public void run() {}
 }
 
 @Command(name = "generate", description = "Generate a maze with specified algorithm and dimensions.")
@@ -67,8 +63,7 @@ class GenerateCommand implements Callable<Integer> {
         if ("dfs".equalsIgnoreCase(algorithm)) {
             generator = DfsGenerator.INSTANCE;
         } else if ("prim".equalsIgnoreCase(algorithm)) {
-            // TODO: Implement PrimGenerator
-            throw new UnsupportedOperationException("Not implemented yet");
+            generator = PrimGenerator.INSTANCE;
         } else {
             throw new IllegalArgumentException("Unknown algorithm: " + algorithm);
         }

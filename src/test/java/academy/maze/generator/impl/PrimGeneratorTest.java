@@ -1,18 +1,20 @@
-package academy.maze.impl;
+package academy.maze.generator.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import academy.maze.dto.CellType;
 import academy.maze.dto.Maze;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 
-public class DfsGeneratorTest {
+public class PrimGeneratorTest {
 
-    private final DfsGenerator generator = DfsGenerator.INSTANCE;
+    private final PrimGenerator generator = PrimGenerator.INSTANCE;
 
     @Test
-    void generate_1x1_createsPerfectMaze() {
+    void generate_1x1_createsSingleCellMaze() {
         Maze maze = generator.generate(1, 1);
 
         CellType[][] cells = maze.cells();
@@ -22,23 +24,20 @@ public class DfsGeneratorTest {
         // Центр — PATH
         assertEquals(CellType.PATH, cells[1][1]);
 
-        // Все остальные — WALL
+        // Остальные — WALL
         for (int y = 0; y < 3; y++) {
             for (int x = 0; x < 3; x++) {
-                if (y == 1 && x == 1) continue;
+                if (x == 1 && y == 1) continue;
                 assertEquals(CellType.WALL, cells[y][x]);
             }
         }
     }
 
     @Test
-    void generate_negativeWidth_throwsException() {
-        assertThrows(IllegalArgumentException.class, () -> generator.generate(-1, 5));
-    }
-
-    @Test
-    void generate_zeroHeight_throwsException() {
-        assertThrows(IllegalArgumentException.class, () -> generator.generate(5, 0));
+    void generate_negativeDimensions_throwException() {
+        assertThrows(IllegalArgumentException.class, () -> generator.generate(-1, 2));
+        assertThrows(IllegalArgumentException.class, () -> generator.generate(2, -1));
+        assertThrows(IllegalArgumentException.class, () -> generator.generate(0, 0));
     }
 
     @Test
@@ -60,5 +59,21 @@ public class DfsGeneratorTest {
             assertEquals(CellType.WALL, cells[y][0]);
             assertEquals(CellType.WALL, cells[y][cols - 1]);
         }
+    }
+
+    @RepeatedTest(5)
+    void generate_nonTrivialMaze_hasMultiplePathCells() {
+        Maze maze = generator.generate(5, 4);
+        CellType[][] cells = maze.cells();
+
+        int pathCount = 0;
+        for (CellType[] row : cells) {
+            for (CellType c : row) {
+                if (c == CellType.PATH) pathCount++;
+            }
+        }
+
+        // Убедимся, что есть хотя бы несколько свободных ячеек в лабиринте
+        assertTrue(pathCount > 10, "Должно быть хотя бы несколько клеток PATH");
     }
 }
