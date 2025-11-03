@@ -5,6 +5,10 @@ import academy.maze.dto.Maze;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Базовый класс для генераторов лабиринтов. Конкретные алгоритмы (например, Dfs, Прим) реализуют метод
+ * {@link #generateInternal(CellType[][], int, int, int, int)}
+ */
 public abstract class AbstractGenerator implements Generator {
 
     protected static final Random RANDOM = new Random();
@@ -31,7 +35,8 @@ public abstract class AbstractGenerator implements Generator {
         return generateInternal(cells, startX, startY, cols, rows);
     }
 
-    protected CellType[][] createWallGrid(int rows, int cols) {
+    /** Создает матрицу ячеек лабиринта, изначально состоящего из стен. */
+    private CellType[][] createWallGrid(int rows, int cols) {
         final CellType[][] cells = new CellType[rows][cols];
         for (int y = 0; y < rows; y++) {
             for (int x = 0; x < cols; x++) {
@@ -42,7 +47,7 @@ public abstract class AbstractGenerator implements Generator {
     }
 
     /** Случайная координата ячейки в "логических" координатах (1, 3, 5, …). */
-    protected int randomCellCoord(int size) {
+    private int randomCellCoord(int size) {
         return 2 * RANDOM.nextInt(size) + 1;
     }
 

@@ -1,15 +1,16 @@
 package academy;
 
-import academy.maze.dto.CellType;
 import academy.maze.dto.Maze;
+import academy.maze.dto.Path;
+import academy.maze.dto.Point;
 import academy.maze.generator.Generator;
 import academy.maze.generator.impl.DfsGenerator;
 import academy.maze.generator.impl.PrimGenerator;
-import java.io.BufferedWriter;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import academy.maze.solver.Solver;
+import academy.maze.solver.impl.DijkstraSolver;
+import academy.utils.MazeReader;
+import academy.utils.MazeRenderer;
+import academy.utils.OutputWriter;
 import java.util.concurrent.Callable;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
@@ -59,41 +60,24 @@ class GenerateCommand implements Callable<Integer> {
 
     @Override
     public Integer call() {
-        Generator generator;
-        if ("dfs".equalsIgnoreCase(algorithm)) {
-            generator = DfsGenerator.INSTANCE;
-        } else if ("prim".equalsIgnoreCase(algorithm)) {
-            generator = PrimGenerator.INSTANCE;
-        } else {
-            throw new IllegalArgumentException("Unknown algorithm: " + algorithm);
+        String content;
+        try {
+            final Generator generator = selectGenerator(algorithm);
+            final Maze maze = generator.generate(width, height);
+            content = MazeRenderer.renderMaze(maze);
+        } catch (Exception e) {
+            content = e.getMessage();
         }
 
-        Maze maze = generator.generate(width, height);
-        String renderedMaze = renderMaze(maze);
-
-        if (output != null) {
-            try (BufferedWriter writer = Files.newBufferedWriter(Path.of(output), StandardCharsets.UTF_8)) {
-                writer.write(renderedMaze);
-            } catch (IOException e) {
-                System.err.println("Error writing file: " + e.getMessage());
-                return 1;
-            }
-        } else {
-            System.out.println(renderedMaze);
-        }
-        return 0;
+        return OutputWriter.write(content, output);
     }
 
-    private String renderMaze(Maze maze) {
-        CellType[][] cells = maze.cells();
-        StringBuilder sb = new StringBuilder();
-        for (CellType[] row : cells) {
-            for (CellType cell : row) {
-                sb.append(cell == CellType.WALL ? "#" : " ");
-            }
-            sb.append("\n");
-        }
-        return sb.toString();
+    private Generator selectGenerator(String algorithm) {
+        return switch (algorithm.toLowerCase()) {
+            case "dfs" -> DfsGenerator.INSTANCE;
+            case "prim" -> PrimGenerator.INSTANCE;
+            default -> throw new IllegalArgumentException("Unknown algorithm: " + algorithm);
+        };
     }
 }
 
@@ -131,6 +115,36 @@ class SolveCommand implements Callable<Integer> {
 
     @Override
     public Integer call() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        String content;
+        try {
+            final Solver solver = selectSolver(algorithm);
+            final Point startPoint = parsePoint(start);
+            final Point endPoint = parsePoint(end);
+            final Maze maze = MazeReader.fromFile(file);
+            final Path path = solver.solve(maze, startPoint, endPoint);
+            content = path.isEmpty() ? "Path not found" : MazeRenderer.renderMazeWithPath(maze, path);
+        } catch (Exception e) {
+            content = e.getMessage();
+        }
+
+        return OutputWriter.write(content, output);
+    }
+
+    private Solver selectSolver(String algorithm) {
+        return switch (algorithm.toLowerCase()) {
+            case "dijkstra" -> DijkstraSolver.INSTANCE;
+            case "astar" -> throw new UnsupportedOperationException("A* not implemented yet");
+            default -> throw new IllegalArgumentException("Unknown solver: " + algorithm);
+        };
+    }
+
+    private Point parsePoint(String s) {
+        if (!s.matches("\\d+,\\d+")) {
+            throw new IllegalArgumentException("Invalid point format: " + s + ", expected format: x,y");
+        }
+        String[] parts = s.split(",");
+        int x = Integer.parseInt(parts[0].trim());
+        int y = Integer.parseInt(parts[1].trim());
+        return new Point(x, y);
     }
 }

@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-/** Множество с поддержкой O(1): add, remove, contains, getRandom */
+/** Множество с поддержкой следующих операций за O(1): add, remove, contains, getRandom */
 public class RandomizedSet<T> {
     private final List<T> list = new ArrayList<>();
     private final Map<T, Integer> index = new HashMap<>();

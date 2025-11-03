@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Генератор лабиринта упрощённым алгоритмом Прима. */
-public class PrimGenerator extends AbstractGenerator {
+public final class PrimGenerator extends AbstractGenerator {
 
     // Singleton
     public static final PrimGenerator INSTANCE = new PrimGenerator();

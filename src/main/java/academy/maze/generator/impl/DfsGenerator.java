@@ -8,7 +8,7 @@ import java.util.Collections;
 import java.util.List;
 
 /** Генератор лабиринта методом поиска в глубину (DFS). */
-public class DfsGenerator extends AbstractGenerator {
+public final class DfsGenerator extends AbstractGenerator {
 
     // Singleton
     public static final DfsGenerator INSTANCE = new DfsGenerator();

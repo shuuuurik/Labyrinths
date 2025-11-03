@@ -6,4 +6,13 @@ package academy.maze.dto;
  *
  * @param points координаты точек пути.
  */
-public record Path(Point[] points) {}
+public record Path(Point[] points) {
+
+    public static Path empty() {
+        return new Path(new Point[0]);
+    }
+
+    public boolean isEmpty() {
+        return points.length == 0;
+    }
+}
