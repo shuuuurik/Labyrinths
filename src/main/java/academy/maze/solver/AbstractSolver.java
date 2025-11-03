@@ -4,6 +4,7 @@ import academy.maze.dto.CellType;
 import academy.maze.dto.Maze;
 import academy.maze.dto.Path;
 import academy.maze.dto.Point;
+import academy.utils.MazeUtils;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -23,17 +24,13 @@ public abstract class AbstractSolver implements Solver {
         final int rows = cells.length;
         final int cols = cells[0].length;
 
-        if (!isValidPathCell(cells, start, rows, cols) || !isValidPathCell(cells, end, rows, cols)) {
+        if (!MazeUtils.isValidPathCell(cells, start, rows, cols)
+                || !MazeUtils.isValidPathCell(cells, end, rows, cols)) {
             throw new IllegalArgumentException("Start or end point is not valid");
         }
 
         // Конкретная реализация
         return solveInternal(cells, start, end, cols, rows);
-    }
-
-    /** Проверяет, является ли указанная точка корректной и проходимой */
-    protected boolean isValidPathCell(CellType[][] cells, Point p, int rows, int cols) {
-        return p.x() >= 0 && p.x() < cols && p.y() >= 0 && p.y() < rows && cells[p.y()][p.x()] == CellType.PATH;
     }
 
     /** Восстанавливает путь из матрицы предыдущих вершин */

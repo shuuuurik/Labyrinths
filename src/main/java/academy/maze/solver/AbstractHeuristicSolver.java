@@ -3,6 +3,7 @@ package academy.maze.solver;
 import academy.maze.dto.CellType;
 import academy.maze.dto.Path;
 import academy.maze.dto.Point;
+import academy.utils.MazeUtils;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.PriorityQueue;
@@ -35,7 +36,7 @@ public abstract class AbstractHeuristicSolver extends AbstractSolver {
                 final int newX = x + dir[0];
                 final int newY = y + dir[1];
                 final Point neighbor = new Point(newX, newY);
-                if (!isValidPathCell(cells, neighbor, rows, cols)) continue;
+                if (!MazeUtils.isValidPathCell(cells, neighbor, rows, cols)) continue;
 
                 final int newDist = d + 1;
                 if (newDist < dist[newY][newX]) {
