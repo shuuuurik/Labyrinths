@@ -4,7 +4,10 @@ import academy.maze.dto.CellType;
 import academy.maze.dto.Maze;
 import academy.maze.dto.Path;
 import academy.maze.dto.Point;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Базовый класс для решателей лабиринта. Конкретные алгоритмы (например, Дейкстра или A*) реализуют метод
@@ -33,6 +36,18 @@ public abstract class AbstractSolver implements Solver {
         return p.x() >= 0 && p.x() < cols && p.y() >= 0 && p.y() < rows && cells[p.y()][p.x()] == CellType.PATH;
     }
 
+    /** Восстанавливает путь из матрицы предыдущих вершин */
+    protected Path reconstructPath(Point[][] prev, Point end) {
+        final List<Point> path = new ArrayList<>();
+        Point current = end;
+        while (current != null) {
+            path.add(current);
+            current = prev[current.y()][current.x()];
+        }
+        Collections.reverse(path);
+        return new Path(path.toArray(new Point[0]));
+    }
+
     /**
      * Реализуется конкретным решателем.
      *
@@ -43,5 +58,5 @@ public abstract class AbstractSolver implements Solver {
      * @param rows количество строк
      * @return найденный путь или {@link Path#empty()}, если путь отсутствует
      */
-    protected abstract Path solveInternal(CellType[][] cells, Point start, Point end, int cols, int rows);
+    protected @NotNull abstract Path solveInternal(CellType[][] cells, Point start, Point end, int cols, int rows);
 }

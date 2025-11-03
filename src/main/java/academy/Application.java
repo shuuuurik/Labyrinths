@@ -7,6 +7,7 @@ import academy.maze.generator.Generator;
 import academy.maze.generator.impl.DfsGenerator;
 import academy.maze.generator.impl.PrimGenerator;
 import academy.maze.solver.Solver;
+import academy.maze.solver.impl.AStarSolver;
 import academy.maze.solver.impl.DijkstraSolver;
 import academy.utils.MazeReader;
 import academy.utils.MazeRenderer;
@@ -133,7 +134,7 @@ class SolveCommand implements Callable<Integer> {
     private Solver selectSolver(String algorithm) {
         return switch (algorithm.toLowerCase()) {
             case "dijkstra" -> DijkstraSolver.INSTANCE;
-            case "astar" -> throw new UnsupportedOperationException("A* not implemented yet");
+            case "astar" -> AStarSolver.INSTANCE;
             default -> throw new IllegalArgumentException("Unknown solver: " + algorithm);
         };
     }
