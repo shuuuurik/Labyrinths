@@ -24,7 +24,7 @@ public final class MazeRenderer {
         StringBuilder sb = new StringBuilder();
         for (CellType[] row : cells) {
             for (CellType cell : row) {
-                sb.append(cell == CellType.WALL ? "#" : " ");
+                sb.append(cell.symbol());
             }
             sb.append("\n");
         }
@@ -57,7 +57,7 @@ public final class MazeRenderer {
                 } else if (pathSet.contains(point)) {
                     sb.append(".");
                 } else {
-                    sb.append(cells[y][x] == CellType.WALL ? "#" : " ");
+                    sb.append(cells[y][x].symbol());
                 }
             }
             sb.append("\n");

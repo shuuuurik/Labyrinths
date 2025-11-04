@@ -16,7 +16,7 @@ public final class MazeReader {
      *
      * @param filePath путь к файлу с лабиринтом
      * @return объект {@link Maze}, соответствующий содержимому файла
-     * @throws IllegalArgumentException если файл пуст или содержит некорректные данные
+     * @throws IllegalArgumentException если файл пуст или содержит некорректные символы
      */
     public static Maze fromFile(String filePath) {
         try {
@@ -36,11 +36,11 @@ public final class MazeReader {
                 }
                 for (int x = 0; x < cols; x++) {
                     char c = line.charAt(x);
-                    cells[y][x] = switch (c) {
-                        case '#' -> CellType.WALL;
-                        case ' ', '.', 'O', 'X' -> CellType.PATH;
-                        default -> throw new IllegalArgumentException("Invalid character in maze: " + c);
-                    };
+                    try {
+                        cells[y][x] = CellType.fromSymbol(c);
+                    } catch (IllegalArgumentException e) {
+                        throw new IllegalArgumentException("Invalid symbol '" + c + "' at (" + x + ", " + y + ")");
+                    }
                 }
             }
             return new Maze(cells);

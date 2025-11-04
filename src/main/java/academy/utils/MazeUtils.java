@@ -9,6 +9,6 @@ public final class MazeUtils {
 
     /** Проверяет, является ли указанная точка корректной и проходимой */
     public static boolean isValidPathCell(CellType[][] cells, Point p, int rows, int cols) {
-        return p.x() >= 0 && p.x() < cols && p.y() >= 0 && p.y() < rows && cells[p.y()][p.x()] == CellType.PATH;
+        return p.x() >= 0 && p.x() < cols && p.y() >= 0 && p.y() < rows && cells[p.y()][p.x()].isPassable();
     }
 }

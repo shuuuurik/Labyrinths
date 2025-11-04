@@ -34,7 +34,7 @@ public abstract class AbstractSolver implements Solver {
     }
 
     /** Восстанавливает путь из матрицы предыдущих вершин */
-    protected Path reconstructPath(Point[][] prev, Point end) {
+    protected Path reconstructPath(Point[][] prev, int[][] dist, Point end) {
         final List<Point> path = new ArrayList<>();
         Point current = end;
         while (current != null) {
@@ -42,7 +42,7 @@ public abstract class AbstractSolver implements Solver {
             current = prev[current.y()][current.x()];
         }
         Collections.reverse(path);
-        return new Path(path.toArray(new Point[0]));
+        return new Path(path.toArray(new Point[0]), dist[end.y()][end.x()]);
     }
 
     /**

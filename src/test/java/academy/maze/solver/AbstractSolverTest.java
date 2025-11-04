@@ -17,6 +17,9 @@ public abstract class AbstractSolverTest {
 
     protected final CellType P = CellType.PATH;
     protected final CellType W = CellType.WALL;
+    protected final CellType C = CellType.COIN;
+    protected final CellType SA = CellType.SAND;
+    protected final CellType SW = CellType.SWAMP;
 
     @Test
     void solve_invalidStart_throwsException() {

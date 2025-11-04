@@ -12,6 +12,7 @@ import academy.maze.solver.impl.DijkstraSolver;
 import academy.utils.MazeReader;
 import academy.utils.MazeRenderer;
 import academy.utils.OutputWriter;
+import academy.utils.SurfaceApplier;
 import java.util.concurrent.Callable;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
@@ -59,12 +60,20 @@ class GenerateCommand implements Callable<Integer> {
             description = "Output file (optional, else console)")
     private String output;
 
+    @Option(
+            names = {"-s", "--surfaces"},
+            description = "Add surfaces to the maze (optional, else no surfaces")
+    private boolean withSurfaces;
+
     @Override
     public Integer call() {
         String content;
         try {
             final Generator generator = selectGenerator(algorithm);
-            final Maze maze = generator.generate(width, height);
+            Maze maze = generator.generate(width, height);
+            if (withSurfaces) {
+                maze = SurfaceApplier.applySurfaces(maze);
+            }
             content = MazeRenderer.renderMaze(maze);
         } catch (Exception e) {
             content = e.getMessage();
