@@ -6,11 +6,11 @@ import academy.maze.dto.Point;
 import academy.maze.generator.Generator;
 import academy.maze.generator.impl.DfsGenerator;
 import academy.maze.generator.impl.PrimGenerator;
+import academy.maze.renderer.MazeRenderer;
 import academy.maze.solver.Solver;
 import academy.maze.solver.impl.AStarSolver;
 import academy.maze.solver.impl.DijkstraSolver;
 import academy.utils.MazeReader;
-import academy.utils.MazeRenderer;
 import academy.utils.OutputWriter;
 import academy.utils.SurfaceApplier;
 import java.util.concurrent.Callable;
@@ -65,6 +65,11 @@ class GenerateCommand implements Callable<Integer> {
             description = "Add surfaces to the maze (optional, else no surfaces")
     private boolean withSurfaces;
 
+    @Option(
+            names = {"-p", "--pretty"},
+            description = "Render maze using Unicode pseudographics (optional)")
+    private boolean pretty;
+
     @Override
     public Integer call() {
         String content;
@@ -74,7 +79,7 @@ class GenerateCommand implements Callable<Integer> {
             if (withSurfaces) {
                 maze = SurfaceApplier.applySurfaces(maze);
             }
-            content = MazeRenderer.renderMaze(maze);
+            content = MazeRenderer.render(maze, pretty);
         } catch (Exception e) {
             content = e.getMessage();
         }
@@ -132,7 +137,7 @@ class SolveCommand implements Callable<Integer> {
             final Point endPoint = parsePoint(end);
             final Maze maze = MazeReader.fromFile(file);
             final Path path = solver.solve(maze, startPoint, endPoint);
-            content = path.isEmpty() ? "Path not found" : MazeRenderer.renderMazeWithPath(maze, path);
+            content = path.isEmpty() ? "Path not found" : MazeRenderer.renderWithPath(maze, path);
         } catch (Exception e) {
             content = e.getMessage();
         }

@@ -2,6 +2,7 @@ package academy.utils;
 
 import academy.maze.dto.CellType;
 import academy.maze.dto.Maze;
+import academy.maze.dto.WallStyle;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -24,6 +25,8 @@ public final class MazeReader {
             if (lines.isEmpty()) {
                 throw new IllegalArgumentException("Maze file is empty");
             }
+            boolean hasUnicodeWall =
+                    lines.stream().flatMapToInt(String::chars).anyMatch(ch -> CellType.isUnicodeWallSymbol((char) ch));
 
             int rows = lines.size();
             int cols = lines.getFirst().length();
@@ -43,7 +46,7 @@ public final class MazeReader {
                     }
                 }
             }
-            return new Maze(cells);
+            return new Maze(cells, hasUnicodeWall ? WallStyle.UNICODE : WallStyle.ASCII);
         } catch (Exception e) {
             throw new IllegalArgumentException("Error reading maze file: " + filePath + "\n" + e.getMessage(), e);
         }
