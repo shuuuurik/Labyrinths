@@ -13,6 +13,10 @@ import java.util.Set;
 /** Рендерит лабиринт с отображением пути в строковом формате */
 public class PathMazeRenderer extends AbstractMazeRenderer {
 
+    private static final char START_SYMBOL = 'O';
+    private static final char END_SYMBOL = 'X';
+    private static final char PATH_SYMBOL = '.';
+
     private final Set<Point> path;
     private final Point start;
     private final Point end;
@@ -28,9 +32,9 @@ public class PathMazeRenderer extends AbstractMazeRenderer {
     @Override
     protected char symbolForCell(CellType[][] cells, int x, int y) {
         Point p = new Point(x, y);
-        if (p.equals(start)) return 'O';
-        if (p.equals(end)) return 'X';
-        if (path.contains(p)) return '.';
+        if (p.equals(start)) return START_SYMBOL;
+        if (p.equals(end)) return END_SYMBOL;
+        if (path.contains(p)) return PATH_SYMBOL;
         CellType cell = cells[y][x];
         if (cell == CellType.WALL && wallStyle == WallStyle.UNICODE) {
             return MazeUtils.selectUnicodeWallSymbol(cells, x, y);

@@ -2,12 +2,13 @@ package academy.maze.generator;
 
 import academy.maze.dto.CellType;
 import academy.maze.dto.Maze;
+import academy.maze.dto.Point;
 import java.util.List;
 import java.util.Random;
 
 /**
  * Базовый класс для генераторов лабиринтов. Конкретные алгоритмы (например, Dfs, Прим) реализуют метод
- * {@link #generateInternal(CellType[][], int, int, int, int)}
+ * {@link #generateInternal(GridContext, Point)}
  */
 public abstract class AbstractGenerator implements Generator {
 
@@ -32,7 +33,7 @@ public abstract class AbstractGenerator implements Generator {
         cells[startY][startX] = CellType.PATH;
 
         // Конкретная реализация
-        return generateInternal(cells, startX, startY, cols, rows);
+        return generateInternal(new GridContext(cells), new Point(startX, startY));
     }
 
     /** Создает матрицу ячеек лабиринта, изначально состоящего из стен. */
@@ -54,11 +55,27 @@ public abstract class AbstractGenerator implements Generator {
     /**
      * Реализуется конкретным генератором.
      *
-     * @param cells матрица ячеек (изначально со стенами)
-     * @param startX x-координата стартовой ячейки
-     * @param startY y-координата стартовой ячейки
-     * @param cols общее количество столбцов
-     * @param rows общее количество строк
+     * @param gridContext матрица ячеек
+     * @param start стартовая точка
+     * @return лабиринт
      */
-    protected abstract Maze generateInternal(CellType[][] cells, int startX, int startY, int cols, int rows);
+    protected abstract Maze generateInternal(GridContext gridContext, Point start);
+
+    public record GridContext(CellType[][] cells) {
+        public int rows() {
+            return cells.length;
+        }
+
+        public int cols() {
+            return cells[0].length;
+        }
+
+        public CellType cellAt(Point p) {
+            return cells[p.y()][p.x()];
+        }
+
+        public boolean inBounds(Point p) {
+            return p.x() >= 0 && p.x() < cols() && p.y() >= 0 && p.y() < rows();
+        }
+    }
 }

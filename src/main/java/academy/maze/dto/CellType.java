@@ -3,6 +3,7 @@ package academy.maze.dto;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /** Тип ячейки в лабиринте. WALL - стена, остальные — проход с разной стоимостью.. */
@@ -35,7 +36,7 @@ public enum CellType {
     }
 
     private static final Map<Character, CellType> BY_SYMBOL =
-            Arrays.stream(values()).collect(Collectors.toMap(CellType::symbol, e -> e));
+            Arrays.stream(values()).collect(Collectors.toMap(CellType::symbol, Function.identity()));
 
     // Все Unicode-символы стен, чтобы читать "красивые" Unicode лабиринты
     private static final Set<Character> WALL_UNICODE_SYMBOLS =

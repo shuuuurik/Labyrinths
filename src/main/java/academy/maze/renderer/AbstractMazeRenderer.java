@@ -17,7 +17,7 @@ public abstract class AbstractMazeRenderer {
             for (int x = 0; x < cols; x++) {
                 sb.append(symbolForCell(cells, x, y));
             }
-            sb.append('\n');
+            sb.append(System.lineSeparator());
         }
 
         return sb.toString();

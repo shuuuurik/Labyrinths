@@ -17,15 +17,17 @@ public final class PrimGenerator extends AbstractGenerator {
     private PrimGenerator() {}
 
     @Override
-    protected Maze generateInternal(CellType[][] cells, int startX, int startY, int cols, int rows) {
+    protected Maze generateInternal(GridContext ctx, Point start) {
         final RandomizedSet<Point> candidates = new RandomizedSet<>(RANDOM);
-        addNeighbors(startX, startY, candidates, cols, rows, cells);
+        final CellType[][] cells = ctx.cells();
+        addNeighbors(ctx, start, candidates);
 
         while (!candidates.isEmpty()) {
             final Point candidate = candidates.getRandom();
             candidates.remove(candidate);
 
-            final Point neighborInMaze = getRandomInMazeNeighbor(candidate.x(), candidate.y(), cols, rows, cells);
+            Point candidatePos = new Point(candidate.x(), candidate.y());
+            final Point neighborInMaze = getRandomInMazeNeighbor(ctx, candidatePos);
             if (neighborInMaze == null) continue;
 
             final int wallX = (int) ((long) candidate.x() + neighborInMaze.x()) / 2;
@@ -33,32 +35,27 @@ public final class PrimGenerator extends AbstractGenerator {
             cells[wallY][wallX] = CellType.PATH;
             cells[candidate.y()][candidate.x()] = CellType.PATH;
 
-            addNeighbors(candidate.x(), candidate.y(), candidates, cols, rows, cells);
+            addNeighbors(ctx, candidatePos, candidates);
         }
 
         return new Maze(cells);
     }
 
-    private void addNeighbors(int x, int y, RandomizedSet<Point> candidates, int cols, int rows, CellType[][] cells) {
+    private void addNeighbors(GridContext ctx, Point point, RandomizedSet<Point> candidates) {
         for (int[] dir : DIRECTIONS) {
-            final int newX = x + dir[0];
-            final int newY = y + dir[1];
-            if (newX >= 0 && newX < cols - 1 && newY >= 0 && newY < rows - 1 && cells[newY][newX] == CellType.WALL) {
-                final Point point = new Point(newX, newY);
-                if (!candidates.contains(point)) {
-                    candidates.add(point);
-                }
+            final Point newPoint = new Point(point.x() + dir[0], point.y() + dir[1]);
+            if (ctx.inBounds(newPoint) && ctx.cellAt(newPoint) == CellType.WALL && !candidates.contains(newPoint)) {
+                candidates.add(newPoint);
             }
         }
     }
 
-    private Point getRandomInMazeNeighbor(int x, int y, int cols, int rows, CellType[][] cells) {
+    private Point getRandomInMazeNeighbor(GridContext ctx, Point point) {
         final List<Point> neighbors = new ArrayList<>();
         for (int[] dir : DIRECTIONS) {
-            final int newX = x + dir[0];
-            final int newY = y + dir[1];
-            if (newX >= 0 && newX < cols && newY >= 0 && newY < rows && cells[newY][newX] == CellType.PATH) {
-                neighbors.add(new Point(newX, newY));
+            final Point newPoint = new Point(point.x() + dir[0], point.y() + dir[1]);
+            if (ctx.inBounds(newPoint) && ctx.cellAt(newPoint) == CellType.PATH) {
+                neighbors.add(newPoint);
             }
         }
         return neighbors.isEmpty() ? null : neighbors.get(RANDOM.nextInt(neighbors.size()));
