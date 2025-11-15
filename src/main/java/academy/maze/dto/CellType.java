@@ -53,7 +53,7 @@ public enum CellType {
         if (type != null) {
             return type;
         }
-        if (WALL_UNICODE_SYMBOLS.contains(ch)) {
+        if (isUnicodeWallSymbol(ch)) {
             return WALL;
         }
         throw new IllegalArgumentException("Unknown cell symbol: '" + ch + "'");

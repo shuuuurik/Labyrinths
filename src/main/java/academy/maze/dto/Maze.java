@@ -18,7 +18,11 @@ public final class Maze {
     }
 
     public CellType[][] cells() {
-        return cells;
+        CellType[][] copy = new CellType[cells.length][];
+        for (int i = 0; i < cells.length; i++) {
+            copy[i] = cells[i].clone();
+        }
+        return copy;
     }
 
     public WallStyle wallStyle() {

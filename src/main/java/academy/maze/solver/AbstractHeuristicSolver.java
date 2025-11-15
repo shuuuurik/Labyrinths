@@ -12,7 +12,9 @@ import org.jetbrains.annotations.NotNull;
 public abstract class AbstractHeuristicSolver extends AbstractSolver {
 
     @Override
-    protected @NotNull Path solveInternal(CellType[][] cells, Point start, Point end, int cols, int rows) {
+    protected @NotNull Path solveInternal(CellType[][] cells, Point start, Point end) {
+        final int rows = cells.length;
+        final int cols = cells[0].length;
         final int[][] dist = new int[rows][cols];
         Arrays.stream(dist).forEach(row -> Arrays.fill(row, Integer.MAX_VALUE));
         final Point[][] prev = new Point[rows][cols];

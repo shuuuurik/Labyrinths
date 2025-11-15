@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * Базовый класс для решателей лабиринта. Конкретные алгоритмы (например, Дейкстра или A*) реализуют метод
- * {@link #solveInternal(CellType[][], Point, Point, int, int)}.
+ * {@link #solveInternal(CellType[][], Point, Point)}.
  */
 public abstract class AbstractSolver implements Solver {
     protected static final List<int[]> DIRECTIONS =
@@ -30,7 +30,7 @@ public abstract class AbstractSolver implements Solver {
         }
 
         // Конкретная реализация
-        return solveInternal(cells, start, end, cols, rows);
+        return solveInternal(cells, start, end);
     }
 
     /** Восстанавливает путь из матрицы предыдущих вершин */
@@ -51,9 +51,7 @@ public abstract class AbstractSolver implements Solver {
      * @param cells матрица клеток лабиринта
      * @param start стартовая точка
      * @param end конечная точка
-     * @param cols количество столбцов
-     * @param rows количество строк
      * @return найденный путь или {@link Path#empty()}, если путь отсутствует
      */
-    protected @NotNull abstract Path solveInternal(CellType[][] cells, Point start, Point end, int cols, int rows);
+    protected @NotNull abstract Path solveInternal(CellType[][] cells, Point start, Point end);
 }

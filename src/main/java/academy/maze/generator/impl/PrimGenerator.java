@@ -26,8 +26,7 @@ public final class PrimGenerator extends AbstractGenerator {
             final Point candidate = candidates.getRandom();
             candidates.remove(candidate);
 
-            Point candidatePos = new Point(candidate.x(), candidate.y());
-            final Point neighborInMaze = getRandomInMazeNeighbor(ctx, candidatePos);
+            final Point neighborInMaze = getRandomInMazeNeighbor(ctx, candidate);
             if (neighborInMaze == null) continue;
 
             final int wallX = (int) ((long) candidate.x() + neighborInMaze.x()) / 2;
@@ -35,7 +34,7 @@ public final class PrimGenerator extends AbstractGenerator {
             cells[wallY][wallX] = CellType.PATH;
             cells[candidate.y()][candidate.x()] = CellType.PATH;
 
-            addNeighbors(ctx, candidatePos, candidates);
+            addNeighbors(ctx, candidate, candidates);
         }
 
         return new Maze(cells);

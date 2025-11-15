@@ -25,8 +25,7 @@ public final class MazeReader {
             if (lines.isEmpty()) {
                 throw new IllegalArgumentException("Maze file is empty");
             }
-            boolean hasUnicodeWall =
-                    lines.stream().flatMapToInt(String::chars).anyMatch(ch -> CellType.isUnicodeWallSymbol((char) ch));
+            boolean hasUnicodeWall = false;
 
             int rows = lines.size();
             int cols = lines.getFirst().length();
@@ -39,6 +38,9 @@ public final class MazeReader {
                 }
                 for (int x = 0; x < cols; x++) {
                     char c = line.charAt(x);
+                    if (CellType.isUnicodeWallSymbol(c)) {
+                        hasUnicodeWall = true;
+                    }
                     try {
                         cells[y][x] = CellType.fromSymbol(c);
                     } catch (IllegalArgumentException e) {
