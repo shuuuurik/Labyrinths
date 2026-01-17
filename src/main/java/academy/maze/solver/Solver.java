@@ -1,4 +1,4 @@
-package academy.maze;
+package academy.maze.solver;
 
 import academy.maze.dto.Maze;
 import academy.maze.dto.Path;
@@ -14,6 +14,7 @@ public interface Solver {
      * @param start начальная точка.
      * @param end конечная точка.
      * @return путь в лабиринте.
+     * @throws IllegalArgumentException если начальная или конечная точка не внутри лабиринта или является стеной.
      */
     Path solve(Maze maze, Point start, Point end);
 }
